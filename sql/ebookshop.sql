@@ -1,7 +1,3 @@
--- UI 5 -> UI 6. Изпълнява се РЪЧНО само на избран от вас учебен SQL Server.
--- Не изтрива база, таблица или записи и не презаписва съществуващи ID.
--- Точни типове от UI 5: int PK без IDENTITY, varchar(50), varchar(50), float, int.
--- Cyrillic collation запазва българския текст при изисквания тип varchar(50).
 USE [master];
 GO
 IF DB_ID(N'ebookshop') IS NULL
@@ -31,7 +27,7 @@ BEGIN TRY
         );
     END;
 
-    -- Съществуваща различна схема не се ALTER-ва автоматично.
+    -- Ако таблицата вече съществува, проверяваме дали колоните съвпадат.
     IF (SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.books')) <> 5
        OR EXISTS (
            SELECT 1
@@ -69,8 +65,7 @@ BEGIN TRY
                  AND ISNULL(CONVERT(int, COLLATIONPROPERTY(collation_name, 'CodePage')), 0) <> 1251)
         THROW 50004, N'title/author трябва да използват кирилица (code page 1251). Изберете отделна учебна база; съществуващата collation не се променя.', 1;
 
-    -- Примерните четири реда от UI 5, стр. 11-12. Добавят се само липсващите ID.
-    -- UPDLOCK/HOLDLOCK предотвратяват конкуриращи се повторни INSERT-и.
+    -- Примерни книги от UI 5, стр. 11-12. Пропускаме заетите номера.
     INSERT INTO dbo.books (id, title, author, price, qty)
     SELECT sample.id, sample.title, sample.author, sample.price, sample.qty
     FROM (VALUES

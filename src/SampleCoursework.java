@@ -45,7 +45,6 @@ import javax.swing.UIManager;
 import javax.swing.WindowConstants;
 import javax.swing.table.AbstractTableModel;
 
-/** UI 6: Swing + JDBC, база ebookshop и таблица dbo.books от UI 5. */
 public final class SampleCoursework {
     static final String SELECT_SQL = "SELECT id, title, author, price, qty FROM dbo.books ORDER BY id";
     static final String INSERT_SQL = "INSERT INTO dbo.books (id, title, author, price, qty) VALUES (?, ?, ?, ?, ?)";
@@ -66,7 +65,6 @@ public final class SampleCoursework {
     private JButton cancelButton;
     boolean busy;
 
-    /** Конструкторът не отваря връзка и може да се проверява без SQL Server. */
     SampleCoursework(BookStore store, Messages messages) {
         this.store = store;
         this.messages = messages;
@@ -207,12 +205,12 @@ public final class SampleCoursework {
         }, "Изтриването не е потвърдено. Обновете таблицата преди повторен опит.");
     }
 
-    /** Видимият ред може да е сортиран; ID винаги идва от съответния ред в модела. */
     static int selectedBookId(JTable table) {
         int viewRow = table.getSelectedRow();
         if (viewRow < 0) {
             throw new IllegalArgumentException("Първо изберете ред от таблицата.");
         }
+        // Сортирането променя само видимата подредба на книгите.
         int modelRow = table.convertRowIndexToModel(viewRow);
         return ((Number) table.getModel().getValueAt(modelRow, 0)).intValue();
     }
@@ -225,7 +223,7 @@ public final class SampleCoursework {
         }
     }
 
-    /** JDBC не блокира Event Dispatch Thread. Swing компонентите се променят само на EDT. */
+    // Заявките се изпълняват в отделна нишка, за да не блокират прозореца.
     private <T> void runDatabaseTask(String label, Callable<T> operation,
                                     Consumer<T> success, String failureContext) {
         if (busy) { return; }
@@ -336,7 +334,6 @@ public final class SampleCoursework {
 
     interface ConnectionFactory { Connection open() throws SQLException; }
 
-    /** Всяка операция затваря Connection, PreparedStatement и ResultSet чрез try-with-resources. */
     static final class JdbcBookStore implements BookStore {
         private final ConnectionFactory connections;
         JdbcBookStore(ConnectionFactory connections) { this.connections = connections; }
@@ -441,7 +438,6 @@ public final class SampleCoursework {
         }
     }
 
-    /** Само настройки от средата; паролата никога не е част от URL или изхода. */
     static final class DbConfig {
         final String url;
         private final String user;
