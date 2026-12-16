@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "UI6 - SampleCoursework",
+      "request": "launch",
+      "mainClass": "SampleCoursework",
+      "console": "internalConsole"
+    }
+  ]
+}
